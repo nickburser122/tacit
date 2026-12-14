@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1021">
+<title>Tacit</title>
+<link rel="icon" href="fastlane/metadata/android/en-US/images/icon.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<script defer src="dusk.js"></script>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<header><h1><img src="fastlane/metadata/android/en-US/images/icon.png" alt="">Tacit</h1><button id="alarm" hidden></button><button class="square" id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts" data-i="keyboard"></button><button class="square" id="prefs" aria-label="Settings" title="Settings" data-i="gear"></button></header>
+<main>
+<section id="clock"><time></time><div id="date"></div></section>
+<section class="shell" aria-label="Launcher">
+<div class="search"><span data-i="search"></span><input id="q" type="text" maxlength="500" placeholder="Search apps, actions, or the web…" aria-label="Search apps, actions, or the web" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus><button hidden id="clear" data-i="close" aria-label="Clear search"></button><div class="filter"><select id="scope" aria-label="Filter results"><option>All</option><option>Apps</option><option>Actions</option><option>Notes</option><option>Web</option></select><span data-i="down"></span></div></div>
+<div id="home"><h2>Pinned</h2><div id="pins"></div></div>
+<h2 id="heading">Quick Actions</h2><div id="results"></div>
+<footer><span><kbd data-i="up"></kbd><kbd data-i="arrow"></kbd> Navigate</span><span><kbd data-i="enter"></kbd> Open</span><button id="actions">Actions <kbd id="mod">Ctrl</kbd><kbd>K</kbd></button></footer>
+</section>
+</main>
+<dialog><div class="bar"><h3></h3><button id="dismiss" aria-label="Close" data-i="close"></button></div><div id="body"></div></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>

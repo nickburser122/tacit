@@ -2,6 +2,25 @@
 
 # Tacit
 
+## Next iteration — development workspace
+
+The browser edition starts at `index.html`. Open it through a static server. No public deployment. Local app icons from gilbarbara/logos, Tacit icon from upstream. Search, aliases, notes (`;`), timer (`t` then Enter), arithmetic (`=`), web search (`/`), settings and pins use no external scripts. Only opening a destination sends a query to a search provider. Notes, pinned URLs, aliases, timer deadline and preferences use browser localStorage `tacit.web.1` on this origin, not Android storage. Notes are not encrypted. The timer needs the page open to alert. This is not a replacement Android HOME activity.
+
+### Native CI handoff
+
+`native/tacit.zip` is the unmodified source snapshot of https://github.com/nickburser122/tacit at `a643ba8d49e1f0b2a72ed8dff9b0d30d73d734f5`. `native/app/` contains two replacement Kotlin files. Prepare a fresh working directory on your Android build host with unzip installed:
+
+```sh
+project=$(sh native/prepare.sh tacit-next) && cd "$project"
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+For an existing clean checkout at that revision, apply the two files under `native/app/` at the corresponding `app/` paths instead. The archived workflow is not active in the static project. Keep release identifiers unchanged until validation. Run upstream CI including API 34–36 device tests and compare startup and typing benchmarks against the pinned revision. No Gradle or device tests or browser runtime checks were run here.
+
+Review focus: repeat identical file queries with changing inputs during scans, exit/resume while indexing, clipboard lock and screenshot protection across app switches, cursor range after view rebuild, launcher resolution before and after Android 13, cutouts, RTL, dark/light, compact/comfortable, talkback selection, icon recycling and hardware keyboard. Check web search prefixes, storage-denied behavior, clipboard permission denial and timer recovery after reload. Do not assume parity or measured performance gains.
+
+## Upstream Android README (paths relative to extracted project)
+
 A keyboard-first, offline, black-and-white Android launcher. You type, press Enter, and it's done. Inspired by KISS Launcher, built for F-Droid. "Raycast for Android."
 
 > **Status: 1.1.3 release candidate** (stable release notes in `docs/release-notes/v1.1.3.md`; the owner signs and publishes it). CI builds it, runs the unit tests, and runs the device tests on Android 14, 15 and 16 emulators; a non-blocking CI job also runs the benchmark module on an API 35 emulator and prints a trend. Nothing here has been measured on a real phone, and there are no benchmark numbers from real devices. See `docs/HANDOFF.md`.

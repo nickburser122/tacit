@@ -2,23 +2,62 @@ package app.tacit.files
 
 import app.tacit.core.Normalizer
 
-class FileQuery(val terms: List<String>, val extension: String?, val folder: String?)
+class FileQuery(
+    val terms: List<String>,
+    val extension: String?,
+    val folder: String?,
+    val minSize: Long? = null,
+    val maxSize: Long? = null,
+    val newerThanMs: Long? = null
+) {
+    val filtersByStat: Boolean get() = minSize != null || maxSize != null || newerThanMs != null
+}
 
 object FileMatcher {
 
     fun parse(raw: String): FileQuery {
         var extension: String? = null
         var folder: String? = null
+        var minSize: Long? = null
+        var maxSize: Long? = null
+        var newer: Long? = null
         val terms = ArrayList<String>()
         for (token in Normalizer.normalize(raw).split(' ').filter { it.isNotEmpty() }) {
             when {
                 token.startsWith("ext:") -> extension = token.removePrefix("ext:").removePrefix(".").ifEmpty { null }
                 token.startsWith("in:") -> folder = token.removePrefix("in:").ifEmpty { null }
+                token.startsWith("min:") -> minSize = parseSize(token.removePrefix("min:"))
+                token.startsWith("max:") -> maxSize = parseSize(token.removePrefix("max:"))
+                token.startsWith("newer:") -> newer = parseAge(token.removePrefix("newer:"))
                 token.startsWith("*.") && token.length > 2 -> extension = token.substring(2)
                 else -> terms.add(token)
             }
         }
-        return FileQuery(terms, extension, folder)
+        return FileQuery(terms, extension, folder, minSize, maxSize, newer)
+    }
+
+    private fun parseSize(value: String): Long? {
+        val match = SIZE.matchEntire(value) ?: return null
+        val number = match.groupValues[1].toDoubleOrNull() ?: return null
+        val unit = when (match.groupValues[2]) {
+            "k" -> 1024L
+            "m" -> 1024L * 1024
+            "g" -> 1024L * 1024 * 1024
+            else -> 1L
+        }
+        return (number * unit).toLong()
+    }
+
+    private fun parseAge(value: String): Long? {
+        val match = AGE.matchEntire(value) ?: return null
+        val number = match.groupValues[1].toLong()
+        val unit = when (match.groupValues[2]) {
+            "h" -> 3_600_000L
+            "w" -> 7 * 86_400_000L
+            "y" -> 365 * 86_400_000L
+            else -> 86_400_000L
+        }
+        return number * unit
     }
 
     fun search(table: FileTable, raw: String, limit: Int, now: Long = System.currentTimeMillis(), cancelled: () -> Boolean): List<FileHit> {
@@ -100,6 +139,10 @@ object FileMatcher {
             else -> 0
         }
     }
+
+    private val SIZE = Regex("^([0-9]+(?:\\.[0-9]+)?)([kmg]?)i?b?$")
+
+    private val AGE = Regex("^([0-9]{1,5})([hdwy]?)$")
 
     private val COMMON_EXTENSIONS = setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "md", "csv",
         "jpg", "jpeg", "png", "gif", "webp", "heic", "mp4", "mkv", "mp3", "m4a", "flac", "zip", "apk", "epub", "json")

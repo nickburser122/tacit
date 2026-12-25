@@ -17,6 +17,7 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import app.tacit.system.AppIcon
 import app.tacit.Graph
 import app.tacit.IndexCache
 import app.tacit.R
@@ -83,6 +84,8 @@ class SettingsActivity : Activity() {
         section(R.string.sec_look)
         choice(R.string.theme, listOf("system", "dark", "light"), listOf(R.string.theme_system, R.string.theme_dark, R.string.theme_light),
             prefs.theme, onPick = { prefs.theme = it }, after = { recreate() })
+        choice(R.string.app_icon, listOf(AppIcon.CLASSIC, AppIcon.BLOCK), listOf(R.string.app_icon_classic, R.string.app_icon_block),
+            AppIcon.current(this)) { AppIcon.select(this, it) }
         choice(R.string.icons, listOf("mono", "color", "none"), listOf(R.string.icons_mono, R.string.icons_color, R.string.icons_none),
             prefs.iconMode) { prefs.iconMode = it; Graph.icons.clear() }
         choice(R.string.row_size, listOf("comfortable", "compact"), listOf(R.string.row_comfortable, R.string.row_compact),

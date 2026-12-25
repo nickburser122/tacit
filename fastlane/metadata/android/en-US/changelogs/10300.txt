@@ -1,1 +1,1 @@
-Sharper black and white design, new icon, search scope picker (Ctrl+K), everyday calculations, file size and date filters, and a safer clipboard history.
+Sharper black and white design, a choice of app icon, search scope picker (Ctrl+K), everyday calculations, file size and date filters, and a safer clipboard history.

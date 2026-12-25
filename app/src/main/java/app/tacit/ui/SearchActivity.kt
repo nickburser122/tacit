@@ -179,6 +179,8 @@ class SearchActivity : Activity(), RowCallbacks {
         }
     }
 
+    private lateinit var scopeTag: TextView
+
     private fun buildViewsTraced() {
         val current = Ui.look(this)
         look = current
@@ -217,25 +219,28 @@ class SearchActivity : Activity(), RowCallbacks {
         }
 
         clockBlock = Ui.column(this).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(0, Ui.dp(context, 32), 0, Ui.dp(context, 8))
+            gravity = Gravity.START
+            setPaddingRelative(Ui.dp(context, 20), Ui.dp(context, 32), Ui.dp(context, 20), Ui.dp(context, 8))
         }
         val clock = TextClock(this).apply {
-            textSize = 48f
+            textSize = 56f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, 300, false)
+            fontFeatureSettings = "tnum"
+            includeFontPadding = false
             setTextColor(palette.foreground)
             format12Hour = "h:mm"
             format24Hour = "HH:mm"
-            gravity = Gravity.CENTER
+            gravity = Gravity.START
         }
         val date = TextClock(this).apply {
             textSize = 14f
             setTextColor(palette.muted)
             format12Hour = "EEEE d MMMM"
             format24Hour = "EEEE d MMMM"
-            gravity = Gravity.CENTER
+            gravity = Gravity.START
         }
         batteryText = Ui.text(this, "", 14f, palette.muted).apply {
-            gravity = Gravity.CENTER
+            gravity = Gravity.START
             setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) } }
         }
         clockBlock.addView(clock)
@@ -341,7 +346,11 @@ class SearchActivity : Activity(), RowCallbacks {
         val strongIcons = IconSet(this, palette.foreground)
         val searchIcon = ImageView(this).apply {
             setImageDrawable(mutedIcons.make(R.drawable.ic_bar_search))
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            scaleType = ImageView.ScaleType.CENTER
+            contentDescription = getString(R.string.scope_title)
+            background = Ui.ripple(context, palette, oval = true)
+            isClickable = true
+            setOnClickListener { pickScope() }
         }
         val clearButton = ImageView(this).apply {
             setImageDrawable(mutedIcons.make(R.drawable.ic_bar_clear))
@@ -368,7 +377,7 @@ class SearchActivity : Activity(), RowCallbacks {
             }
             background = null
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-            setPaddingRelative(Ui.dp(context, 12), Ui.dp(context, density.fieldPadDp), Ui.dp(context, 8), Ui.dp(context, density.fieldPadDp))
+            setPaddingRelative(0, Ui.dp(context, density.fieldPadDp), Ui.dp(context, 8), Ui.dp(context, density.fieldPadDp))
             minHeight = Ui.dp(context, 48)
             contentDescription = getString(R.string.search_hint)
             setOnEditorActionListener { _, actionId, event ->
@@ -391,10 +400,25 @@ class SearchActivity : Activity(), RowCallbacks {
             })
         }
 
+        scopeTag = Ui.text(this, "", 11f, palette.foreground, bold = true).apply {
+            isAllCaps = true
+            letterSpacing = 0.06f
+            maxWidth = Ui.dp(context, 96)
+            setPadding(Ui.dp(context, 6), Ui.dp(context, 2), Ui.dp(context, 6), Ui.dp(context, 2))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setStroke(Ui.dp(context, 1), palette.muted)
+                cornerRadius = Ui.dp(context, 4).toFloat()
+            }
+            visibility = View.GONE
+        }
+
         val field = Ui.row(this).apply {
-            background = Ui.outline(context, palette, 14)
-            setPaddingRelative(Ui.dp(context, 14), 0, Ui.dp(context, 4), 0)
-            addView(searchIcon, LinearLayout.LayoutParams(Ui.dp(context, 24), Ui.dp(context, 24)))
+            background = Ui.outline(context, palette, 8)
+            setPaddingRelative(Ui.dp(context, 2), 0, Ui.dp(context, 4), 0)
+            addView(searchIcon, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
+            addView(scopeTag, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginEnd = Ui.dp(context, 8)
+            })
             addView(input, Ui.weight())
             addView(clearButton, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
         }
@@ -421,20 +445,24 @@ class SearchActivity : Activity(), RowCallbacks {
         } else null
         val bar = Ui.row(this).apply {
             val pad = Ui.dp(context, 12)
-            setPaddingRelative(pad, pad / 2, pad / 2, pad)
+            setPaddingRelative(pad, pad * 2 / 3, pad / 2, pad)
             addView(field, Ui.weight())
             if (appsButton != null) addView(appsButton, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
             addView(settingsButton, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
         }
 
+        val rule = View(this).apply { setBackgroundColor(palette.line) }
+        val ruleParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 1))
         val listParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         if (current.barBottom) {
             root.addView(clockBlock, Ui.matchWrap())
             root.addView(listView, listParams)
             root.addView(emptyHint, Ui.matchWrap())
+            root.addView(rule, ruleParams)
             root.addView(bar, Ui.matchWrap())
         } else {
             root.addView(bar, Ui.matchWrap())
+            root.addView(rule, ruleParams)
             root.addView(clockBlock, Ui.matchWrap())
             root.addView(emptyHint, Ui.matchWrap())
             root.addView(listView, listParams)
@@ -721,6 +749,7 @@ class SearchActivity : Activity(), RowCallbacks {
         val previous = shownDrawer
         shownDrawer = data
         if (!force && previous != null && sameRows(previous, data)) return
+        adapter.query = ""
         adapter.submit(data.items)
         strip?.setLetters(data.letters)
     }
@@ -820,6 +849,8 @@ class SearchActivity : Activity(), RowCallbacks {
         val limit = Graph.prefs.resultCount.coerceIn(3, 30)
         val output = composer.compose(ComposeInput(raw, limit, defaultEngine(), Graph.quicklinkSource::queryRows, ActionRows::rows, ::clipboardItems))
         currentScope = output.parsed.scope
+        adapter.query = output.parsed.text
+        showScope(output.parsed)
         val sensitiveView = output.parsed.scope == Scope.CLIPBOARD
         val aliased = aliasedFileRows(output.parsed)
         aliasedKeys = if (aliased.isEmpty()) emptySet() else aliased.mapTo(HashSet()) { it.key }
@@ -837,6 +868,21 @@ class SearchActivity : Activity(), RowCallbacks {
         publish()
         if (sensitiveView && clipLock.isLocked()) clipLock.requestUnlock()
         if (search != null) searchFiles(search) else Graph.files.cancel()
+    }
+
+    private fun showScope(parsed: app.tacit.core.ParsedQuery) {
+        val name = when (parsed.scope) {
+            Scope.ALL -> null
+            Scope.CALCULATOR -> getString(R.string.scope_calculator)
+            Scope.FILES -> getString(R.string.scope_files)
+            Scope.SETTINGS -> getString(R.string.scope_settings)
+            Scope.CONTACTS -> getString(R.string.scope_contacts)
+            Scope.SNIPPETS -> getString(R.string.scope_snippets)
+            Scope.CLIPBOARD -> getString(R.string.scope_clipboard)
+            Scope.WEB -> parsed.engine?.name
+        }
+        scopeTag.text = name.orEmpty()
+        Ui.gone(scopeTag, name == null)
     }
 
     private fun searchFiles(search: FileSearch) {
@@ -939,6 +985,48 @@ class SearchActivity : Activity(), RowCallbacks {
 
     private fun defaultEngine() = Graph.grammar.engines.firstOrNull { it.prefix == Graph.prefs.defaultEngine }
         ?: Graph.grammar.engines.first()
+
+    private fun pickScope() {
+        val grammar = Graph.grammar
+        val scopes = listOf(
+            R.string.scope_all to "",
+            R.string.scope_calculator to grammar.calculator,
+            R.string.scope_files to grammar.files,
+            R.string.scope_settings to grammar.settings,
+            R.string.scope_contacts to grammar.contacts,
+            R.string.scope_snippets to grammar.snippets,
+            R.string.scope_clipboard to grammar.clipboard
+        )
+        val labels = scopes.map { (label, prefix) ->
+            if (prefix.isBlank()) getString(label) else "${getString(label)}  ${prefix.trim()}"
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.scope_title)
+            .setItems(labels.toTypedArray()) { _, which ->
+                val parsed = grammar.parse(input.text.toString())
+                fill(scopes[which].second + parsed.text)
+            }
+            .show()
+    }
+
+    fun continueCalculation(value: String) {
+        fill(Graph.grammar.calculator + value + " ")
+    }
+
+    private fun fill(text: String) {
+        input.setText(text)
+        input.setSelection(input.text.length)
+        input.requestFocus()
+        showKeyboard()
+    }
+
+    override fun dispatchKeyShortcutEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_K && event.isCtrlPressed && event.action == KeyEvent.ACTION_DOWN) {
+            pickScope()
+            return true
+        }
+        return super.dispatchKeyShortcutEvent(event)
+    }
 
     private fun handleKey(keyCode: Int, event: KeyEvent): Boolean {
         if (event.action != KeyEvent.ACTION_DOWN) return false

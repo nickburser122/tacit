@@ -1,10 +1,16 @@
 package app.tacit.ui
 
+import app.tacit.core.MatchSpans
+import android.text.style.StyleSpan
+import android.text.style.ForegroundColorSpan
+import android.text.Spanned
+import android.text.SpannableString
 import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.util.SparseArray
 import android.view.Gravity
 import android.view.View
@@ -48,6 +54,7 @@ class ResultAdapter(
             selectedIndex = value
             notifyDataSetChanged()
         }
+    var query: String = ""
     var installedMessengers: Set<ContactAction> = emptySet()
 
     private val icons = IconSet(context, palette.foreground)
@@ -116,12 +123,22 @@ class ResultAdapter(
         val actions: LinearLayout = Ui.row(context)
         val actionButtons = ArrayList<ImageView>(specs.size)
         val moreButton = ImageView(context)
+        val enterMark = ImageView(context)
         val wanted = BooleanArray(specs.size)
         val overflow = IntArray(specs.size)
         var overflowCount = 0
-        val selectedBackground = GradientDrawable().apply {
-            setColor(palette.surface)
-            cornerRadius = Ui.dp(context, 10).toFloat()
+        val selectedBackground = LayerDrawable(
+            arrayOf(
+                GradientDrawable().apply {
+                    setColor(palette.surface)
+                    cornerRadius = Ui.dp(context, 6).toFloat()
+                },
+                GradientDrawable().apply { setColor(palette.foreground) }
+            )
+        ).apply {
+            setLayerGravity(1, Gravity.START or Gravity.FILL_VERTICAL)
+            setLayerWidth(1, Ui.dp(context, 3))
+            setLayerInset(1, 0, dp8, 0, dp8)
         }
         val kindDrawables = SparseArray<Drawable>()
         @Volatile
@@ -132,7 +149,7 @@ class ResultAdapter(
             root.minimumHeight = rowHeight
             root.tag = this
             root.isFocusable = false
-            root.foreground = Ui.ripple(context, palette, 10)
+            root.foreground = Ui.ripple(context, palette, 6)
             root.setOnClickListener { view -> boundItem?.let { callbacks.onPrimary(it, view) } }
             root.setOnLongClickListener { view ->
                 boundItem?.let { callbacks.onSecondary(it, view) }
@@ -203,17 +220,37 @@ class ResultAdapter(
             root.addView(slot, LinearLayout.LayoutParams(slotSize, slotSize))
             root.addView(texts, Ui.weight())
             root.addView(actions)
+
+            enterMark.setImageDrawable(IconSet(context, palette.muted).make(R.drawable.ic_row_enter))
+            enterMark.scaleType = ImageView.ScaleType.CENTER
+            enterMark.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            enterMark.visibility = View.GONE
+            root.addView(enterMark, LinearLayout.LayoutParams(Ui.dp(context, 32), Ui.dp(context, 24)))
         }
 
         fun bind(item: SearchItem, isSelected: Boolean) {
             boundItem = item
             val sub = subtitleFor(item)
-            title.text = item.label
+            title.text = emphasized(item)
             subtitle.text = sub
             root.background = if (isSelected) selectedBackground else null
             bindIcon(item)
             showSubtitle(sub, bindActions(item))
+            Ui.gone(enterMark, !isSelected || density.inlineSubtitle || actions.visibility == View.VISIBLE)
             root.contentDescription = if (sub.isEmpty()) item.label else item.label + ", " + sub
+        }
+
+        private fun emphasized(item: SearchItem): CharSequence {
+            if (query.isEmpty() || item.kind == ItemKind.CALCULATOR || item.kind == ItemKind.WEB || item.kind == ItemKind.CLIPBOARD) return item.label
+            val ranges = MatchSpans.of(item.label, query)
+            if (ranges.isEmpty()) return item.label
+            val out = SpannableString(item.label)
+            out.setSpan(ForegroundColorSpan(palette.dim), 0, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            for (range in ranges) {
+                out.setSpan(ForegroundColorSpan(palette.foreground), range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                out.setSpan(StyleSpan(Typeface.BOLD), range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            return out
         }
 
         private fun showSubtitle(sub: String, slots: Int) {

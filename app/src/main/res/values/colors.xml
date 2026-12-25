@@ -2,8 +2,8 @@
 <resources>
     <color name="tacit_background">#FFFFFFFF</color>
     <color name="tacit_foreground">#FF000000</color>
-    <color name="tacit_muted">#FF686868</color>
-    <color name="icon_background">#FF1C1B19</color>
-    <color name="icon_foreground">#FFF6F2EA</color>
+    <color name="tacit_muted">#FF626262</color>
+    <color name="icon_background">#FF000000</color>
+    <color name="icon_foreground">#FFFFFFFF</color>
     <bool name="light_bars">true</bool>
 </resources>

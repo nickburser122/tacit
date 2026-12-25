@@ -38,6 +38,8 @@ class Calculator(
     private val dateArithmetic = Regex("^(today|tomorrow|yesterday|now|next [a-z]+|last [a-z]+|[0-9]{4}-[0-9]{2}-[0-9]{2})\\s*([+-])\\s*([0-9]+)\\s*(days?|weeks?|months?|years?|d|w|m|y)$")
     private val dateDifference = Regex("^([0-9]{4}-[0-9]{2}-[0-9]{2}|today)\\s*-\\s*([0-9]{4}-[0-9]{2}-[0-9]{2}|today)$")
 
+    private val splitBill = Regex("^split\\s+(.+?)\\s+(?:by|between|among)\\s+([0-9]{1,6})(?:\\s+(?:ways|people))?$")
+
     private val wordReplacements = listOf(
         "multiplied by" to "*", "divided by" to "/", "to the power of" to "^", "squared" to "^2",
         "cubed" to "^3", "plus" to "+", "minus" to "-", "times" to "*", "over" to "/",
@@ -51,7 +53,7 @@ class Calculator(
         val text = prepare(raw)
         if (text.isEmpty()) return null
         return try {
-            tryTime(text) ?: tryDates(text) ?: tryBase(text) ?: tryConversion(text) ?: tryPercent(text) ?: tryArithmetic(text)
+            tryTime(text) ?: tryDates(text) ?: tryEveryday(text) ?: tryBase(text) ?: tryConversion(text) ?: tryPercent(text) ?: tryArithmetic(text)
         } catch (error: CalcException) {
             null
         } catch (error: ArithmeticException) {
@@ -91,6 +93,16 @@ class Calculator(
         val value = Expression(expression, context).evaluate()
         val shown = format(value)
         return CalcResult(shown, shown, text)
+    }
+
+    private fun tryEveryday(text: String): CalcResult? {
+        splitBill.matchEntire(text)?.let { match ->
+            val total = Expression(match.groupValues[1], context).evaluate()
+            val people = match.groupValues[2].toBigDecimal()
+            if (people.signum() == 0) throw CalcException("Division by zero")
+            return result(total.divide(people, context), text)
+        }
+        return null
     }
 
     private fun tryPercent(text: String): CalcResult? {

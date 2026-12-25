@@ -81,6 +81,7 @@ object FileMatcher {
         val bestIndex = IntArray(limit) { -1 }
         val bestScore = IntArray(limit)
         var filled = 0
+        val newestFirst = terms.isEmpty() && query.filtersByStat
         val sizes = table.sizes
         val minSize = query.minSize ?: 0L
         val maxSize = query.maxSize ?: Long.MAX_VALUE
@@ -96,7 +97,7 @@ object FileMatcher {
             if (byStat && (modified[i] < oldest || bySize && (name.endsWith('/') || sizes[i] < minSize || sizes[i] > maxSize))) continue
             val score = scoreName(name, terms)
             if (score <= 0) continue
-            val adjusted = score + recency(modified[i], now)
+            val adjusted = if (newestFirst) (modified[i] / 60_000L).toInt() else score + recency(modified[i], now)
             if (filled < limit) {
                 bestIndex[filled] = i
                 bestScore[filled] = adjusted

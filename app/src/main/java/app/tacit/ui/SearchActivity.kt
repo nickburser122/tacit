@@ -974,6 +974,14 @@ class SearchActivity : Activity(), RowCallbacks {
         showKeyboard()
     }
 
+    override fun dispatchKeyShortcutEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_K && event.isCtrlPressed && event.action == KeyEvent.ACTION_DOWN) {
+            pickScope()
+            return true
+        }
+        return super.dispatchKeyShortcutEvent(event)
+    }
+
     private fun handleKey(keyCode: Int, event: KeyEvent): Boolean {
         if (event.action != KeyEvent.ACTION_DOWN) return false
         val count = adapter.count

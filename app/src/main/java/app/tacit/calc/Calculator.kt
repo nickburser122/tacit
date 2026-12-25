@@ -41,6 +41,8 @@ class Calculator(
     private val splitBill = Regex("^split\\s+(.+?)\\s+(?:by|between|among)\\s+([0-9]{1,6})(?:\\s+(?:ways|people))?$")
     private val percentOff = Regex("^([0-9.]+)\\s*%\\s*off\\s+(.+)$")
     private val percentChange = Regex("^(?:percent(?:age)?\\s+)?change\\s+(?:from\\s+)?(-?[0-9.]+)\\s+to\\s+(-?[0-9.]+)$")
+    private val statistic = Regex("^(avg|average|mean|median|sum|min|max)\\s+(.+)$")
+    private val listSeparator = Regex("[\\s,;]+")
 
     private val wordReplacements = listOf(
         "multiplied by" to "*", "divided by" to "/", "to the power of" to "^", "squared" to "^2",
@@ -118,8 +120,27 @@ class Calculator(
             val shown = format(value)
             return CalcResult("$shown%", shown, text)
         }
+        statistic.matchEntire(text)?.let { match ->
+            val numbers = match.groupValues[2].split(listSeparator).filter { it.isNotEmpty() }.map { it.toBigDecimalOrNull() ?: return null }
+            if (numbers.size < 2) return null
+            val value = when (match.groupValues[1]) {
+                "sum" -> total(numbers)
+                "min" -> numbers.fold(numbers.first()) { low, next -> low.min(next) }
+                "max" -> numbers.fold(numbers.first()) { high, next -> high.max(next) }
+                "median" -> {
+                    val sorted = numbers.sorted()
+                    val middle = sorted.size / 2
+                    if (sorted.size % 2 == 1) sorted[middle]
+                    else sorted[middle - 1].add(sorted[middle]).divide(BigDecimal(2), context)
+                }
+                else -> total(numbers).divide(BigDecimal(numbers.size), context)
+            }
+            return result(value, text)
+        }
         return null
     }
+
+    private fun total(numbers: List<BigDecimal>): BigDecimal = numbers.fold(BigDecimal.ZERO) { sum, next -> sum.add(next, context) }
 
     private fun tryPercent(text: String): CalcResult? {
         percentOf.matchEntire(text)?.let { match ->

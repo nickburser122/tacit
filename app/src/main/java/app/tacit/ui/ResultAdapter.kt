@@ -117,6 +117,7 @@ class ResultAdapter(
         val actions: LinearLayout = Ui.row(context)
         val actionButtons = ArrayList<ImageView>(specs.size)
         val moreButton = ImageView(context)
+        val enterMark = ImageView(context)
         val wanted = BooleanArray(specs.size)
         val overflow = IntArray(specs.size)
         var overflowCount = 0
@@ -213,6 +214,12 @@ class ResultAdapter(
             root.addView(slot, LinearLayout.LayoutParams(slotSize, slotSize))
             root.addView(texts, Ui.weight())
             root.addView(actions)
+
+            enterMark.setImageDrawable(IconSet(context, palette.muted).make(R.drawable.ic_row_enter))
+            enterMark.scaleType = ImageView.ScaleType.CENTER
+            enterMark.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            enterMark.visibility = View.GONE
+            root.addView(enterMark, LinearLayout.LayoutParams(Ui.dp(context, 32), Ui.dp(context, 24)))
         }
 
         fun bind(item: SearchItem, isSelected: Boolean) {
@@ -223,6 +230,7 @@ class ResultAdapter(
             root.background = if (isSelected) selectedBackground else null
             bindIcon(item)
             showSubtitle(sub, bindActions(item))
+            Ui.gone(enterMark, !isSelected || density.inlineSubtitle || actions.visibility == View.VISIBLE)
             root.contentDescription = if (sub.isEmpty()) item.label else item.label + ", " + sub
         }
 

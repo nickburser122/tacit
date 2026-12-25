@@ -179,6 +179,8 @@ class SearchActivity : Activity(), RowCallbacks {
         }
     }
 
+    private lateinit var scopeTag: TextView
+
     private fun buildViewsTraced() {
         val current = Ui.look(this)
         look = current
@@ -395,10 +397,25 @@ class SearchActivity : Activity(), RowCallbacks {
             })
         }
 
+        scopeTag = Ui.text(this, "", 11f, palette.foreground, bold = true).apply {
+            isAllCaps = true
+            letterSpacing = 0.06f
+            maxWidth = Ui.dp(context, 96)
+            setPadding(Ui.dp(context, 6), Ui.dp(context, 2), Ui.dp(context, 6), Ui.dp(context, 2))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setStroke(Ui.dp(context, 1), palette.muted)
+                cornerRadius = Ui.dp(context, 4).toFloat()
+            }
+            visibility = View.GONE
+        }
+
         val field = Ui.row(this).apply {
             background = Ui.outline(context, palette, 14)
             setPaddingRelative(Ui.dp(context, 2), 0, Ui.dp(context, 4), 0)
             addView(searchIcon, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
+            addView(scopeTag, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginEnd = Ui.dp(context, 8)
+            })
             addView(input, Ui.weight())
             addView(clearButton, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
         }
@@ -826,6 +843,7 @@ class SearchActivity : Activity(), RowCallbacks {
         val output = composer.compose(ComposeInput(raw, limit, defaultEngine(), Graph.quicklinkSource::queryRows, ActionRows::rows, ::clipboardItems))
         currentScope = output.parsed.scope
         adapter.query = output.parsed.text
+        showScope(output.parsed)
         val sensitiveView = output.parsed.scope == Scope.CLIPBOARD
         val aliased = aliasedFileRows(output.parsed)
         aliasedKeys = if (aliased.isEmpty()) emptySet() else aliased.mapTo(HashSet()) { it.key }
@@ -843,6 +861,21 @@ class SearchActivity : Activity(), RowCallbacks {
         publish()
         if (sensitiveView && clipLock.isLocked()) clipLock.requestUnlock()
         if (search != null) searchFiles(search) else Graph.files.cancel()
+    }
+
+    private fun showScope(parsed: app.tacit.core.ParsedQuery) {
+        val name = when (parsed.scope) {
+            Scope.ALL -> null
+            Scope.CALCULATOR -> getString(R.string.scope_calculator)
+            Scope.FILES -> getString(R.string.scope_files)
+            Scope.SETTINGS -> getString(R.string.scope_settings)
+            Scope.CONTACTS -> getString(R.string.scope_contacts)
+            Scope.SNIPPETS -> getString(R.string.scope_snippets)
+            Scope.CLIPBOARD -> getString(R.string.scope_clipboard)
+            Scope.WEB -> parsed.engine?.name
+        }
+        scopeTag.text = name.orEmpty()
+        Ui.gone(scopeTag, name == null)
     }
 
     private fun searchFiles(search: FileSearch) {

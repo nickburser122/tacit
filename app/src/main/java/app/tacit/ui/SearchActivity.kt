@@ -873,9 +873,9 @@ class SearchActivity : Activity(), RowCallbacks {
     private fun showScope(parsed: app.tacit.core.ParsedQuery) {
         val name = when (parsed.scope) {
             Scope.ALL -> null
-            Scope.CALCULATOR -> getString(R.string.scope_calculator)
+            Scope.CALCULATOR -> getString(R.string.scope_tag_calculator)
             Scope.FILES -> getString(R.string.scope_files)
-            Scope.SETTINGS -> getString(R.string.scope_settings)
+            Scope.SETTINGS -> getString(R.string.settings)
             Scope.CONTACTS -> getString(R.string.scope_contacts)
             Scope.SNIPPETS -> getString(R.string.scope_snippets)
             Scope.CLIPBOARD -> getString(R.string.scope_clipboard)

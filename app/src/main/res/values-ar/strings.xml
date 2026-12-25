@@ -307,4 +307,5 @@
     <string name="app_icon">أيقونة التطبيق</string>
     <string name="app_icon_classic">سهم الإدخال</string>
     <string name="app_icon_block">مؤشر الكتابة</string>
+    <string name="scope_tag_calculator">حساب</string>
 </resources>

@@ -310,4 +310,5 @@
     <string name="app_icon">App icon</string>
     <string name="app_icon_classic">Enter arrow</string>
     <string name="app_icon_block">Block cursor</string>
+    <string name="scope_tag_calculator">Calc</string>
 </resources>

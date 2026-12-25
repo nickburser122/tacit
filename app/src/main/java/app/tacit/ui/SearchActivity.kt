@@ -219,25 +219,28 @@ class SearchActivity : Activity(), RowCallbacks {
         }
 
         clockBlock = Ui.column(this).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(0, Ui.dp(context, 32), 0, Ui.dp(context, 8))
+            gravity = Gravity.START
+            setPaddingRelative(Ui.dp(context, 20), Ui.dp(context, 32), Ui.dp(context, 20), Ui.dp(context, 8))
         }
         val clock = TextClock(this).apply {
-            textSize = 48f
+            textSize = 56f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, 300, false)
+            fontFeatureSettings = "tnum"
+            includeFontPadding = false
             setTextColor(palette.foreground)
             format12Hour = "h:mm"
             format24Hour = "HH:mm"
-            gravity = Gravity.CENTER
+            gravity = Gravity.START
         }
         val date = TextClock(this).apply {
             textSize = 14f
             setTextColor(palette.muted)
             format12Hour = "EEEE d MMMM"
             format24Hour = "EEEE d MMMM"
-            gravity = Gravity.CENTER
+            gravity = Gravity.START
         }
         batteryText = Ui.text(this, "", 14f, palette.muted).apply {
-            gravity = Gravity.CENTER
+            gravity = Gravity.START
             setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) } }
         }
         clockBlock.addView(clock)

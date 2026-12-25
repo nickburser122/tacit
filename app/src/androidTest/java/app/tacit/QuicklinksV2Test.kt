@@ -386,9 +386,9 @@ class QuicklinksV2Test {
         val link = add(QuicklinkType.FILE, "", "kept name", "qlv2 repick")
         val intent = Intent(context, QuicklinksActivity::class.java).putExtra(QuicklinksActivity.EXTRA_EDIT, link.id)
         ActivityScenario.launch<QuicklinksActivity>(intent).use {
-            onView(withHint(R.string.ql_name)).check(matches(withText("qlv2 repick")))
-            onView(withText(R.string.ql_pick_file)).check(matches(isDisplayed()))
-            onView(withText(R.string.ql_repick)).check(matches(isDisplayed()))
+            onView(withHint(R.string.ql_name)).inRoot(isDialog()).check(matches(withText("qlv2 repick")))
+            onView(withText(R.string.ql_pick_file)).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText(R.string.ql_repick)).inRoot(isDialog()).check(matches(isDisplayed()))
         }
     }
 

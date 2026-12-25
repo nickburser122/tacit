@@ -62,7 +62,7 @@ object FileMatcher {
 
     fun search(table: FileTable, raw: String, limit: Int, now: Long = System.currentTimeMillis(), cancelled: () -> Boolean): List<FileHit> {
         val query = parse(raw)
-        if (query.terms.isEmpty() && query.extension == null) return emptyList()
+        if (query.terms.isEmpty() && query.extension == null && !query.filtersByStat) return emptyList()
         val implicitExtension = if (query.extension == null && query.terms.size > 1) query.terms.last().takeIf { it in COMMON_EXTENSIONS } else null
         val terms = (if (implicitExtension != null) query.terms.dropLast(1) else query.terms).toTypedArray()
         val extension = query.extension ?: implicitExtension
@@ -81,12 +81,19 @@ object FileMatcher {
         val bestIndex = IntArray(limit) { -1 }
         val bestScore = IntArray(limit)
         var filled = 0
+        val sizes = table.sizes
+        val minSize = query.minSize ?: 0L
+        val maxSize = query.maxSize ?: Long.MAX_VALUE
+        val oldest = query.newerThanMs?.let { now - it } ?: Long.MIN_VALUE
+        val bySize = query.minSize != null || query.maxSize != null
+        val byStat = query.filtersByStat
         for (i in 0 until count) {
             if ((i and 4095) == 0 && cancelled()) return emptyList()
             if ((masks[i] and queryMask) != queryMask) continue
             val name = normalized[i]
             if (suffix != null && !name.endsWith(suffix)) continue
             if (allowedDirectories != null && !allowedDirectories[parent[i]]) continue
+            if (byStat && (modified[i] < oldest || bySize && (name.endsWith('/') || sizes[i] < minSize || sizes[i] > maxSize))) continue
             val score = scoreName(name, terms)
             if (score <= 0) continue
             val adjusted = score + recency(modified[i], now)

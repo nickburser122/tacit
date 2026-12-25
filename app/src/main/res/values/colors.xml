@@ -6,4 +6,6 @@
     <color name="icon_background">#FF1C1B19</color>
     <color name="icon_foreground">#FFF6F2EA</color>
     <bool name="light_bars">true</bool>
+    <color name="icon_block_background">#FF000000</color>
+    <color name="icon_block_foreground">#FFFFFFFF</color>
 </resources>

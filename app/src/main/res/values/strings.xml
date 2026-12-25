@@ -307,4 +307,8 @@
     <string name="scope_snippets">Snippets</string>
     <string name="scope_clipboard">Clipboard</string>
     <string name="menu_continue">Continue calculation</string>
+    <string name="app_icon">App icon</string>
+    <string name="app_icon_classic">Enter arrow</string>
+    <string name="app_icon_block">Block cursor</string>
+    <string name="scope_tag_calculator">Calc</string>
 </resources>

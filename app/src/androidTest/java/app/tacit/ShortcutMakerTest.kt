@@ -418,7 +418,7 @@ class ShortcutMakerTest {
                 R.string.ql_extra_value to "v"
             )
             for ((hint, text) in fields) {
-                onView(allOf(withHint(hint), withText(text))).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(allOf(withHint(hint), withText(text))).inRoot(isDialog()).perform(scrollTo()).check(matches(isDisplayed()))
             }
         }
     }

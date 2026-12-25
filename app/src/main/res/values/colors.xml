@@ -3,7 +3,9 @@
     <color name="tacit_background">#FFFFFFFF</color>
     <color name="tacit_foreground">#FF000000</color>
     <color name="tacit_muted">#FF626262</color>
-    <color name="icon_background">#FF000000</color>
-    <color name="icon_foreground">#FFFFFFFF</color>
+    <color name="icon_background">#FF1C1B19</color>
+    <color name="icon_foreground">#FFF6F2EA</color>
     <bool name="light_bars">true</bool>
+    <color name="icon_block_background">#FF000000</color>
+    <color name="icon_block_foreground">#FFFFFFFF</color>
 </resources>

@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.util.SparseArray
 import android.view.Gravity
 import android.view.View
@@ -119,9 +120,18 @@ class ResultAdapter(
         val wanted = BooleanArray(specs.size)
         val overflow = IntArray(specs.size)
         var overflowCount = 0
-        val selectedBackground = GradientDrawable().apply {
-            setColor(palette.surface)
-            cornerRadius = Ui.dp(context, 10).toFloat()
+        val selectedBackground = LayerDrawable(
+            arrayOf(
+                GradientDrawable().apply {
+                    setColor(palette.surface)
+                    cornerRadius = Ui.dp(context, 6).toFloat()
+                },
+                GradientDrawable().apply { setColor(palette.foreground) }
+            )
+        ).apply {
+            setLayerGravity(1, Gravity.START or Gravity.FILL_VERTICAL)
+            setLayerWidth(1, Ui.dp(context, 3))
+            setLayerInset(1, 0, dp8, 0, dp8)
         }
         val kindDrawables = SparseArray<Drawable>()
         @Volatile
@@ -132,7 +142,7 @@ class ResultAdapter(
             root.minimumHeight = rowHeight
             root.tag = this
             root.isFocusable = false
-            root.foreground = Ui.ripple(context, palette, 10)
+            root.foreground = Ui.ripple(context, palette, 6)
             root.setOnClickListener { view -> boundItem?.let { callbacks.onPrimary(it, view) } }
             root.setOnLongClickListener { view ->
                 boundItem?.let { callbacks.onSecondary(it, view) }

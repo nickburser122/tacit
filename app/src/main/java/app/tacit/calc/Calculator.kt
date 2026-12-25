@@ -39,6 +39,7 @@ class Calculator(
     private val dateDifference = Regex("^([0-9]{4}-[0-9]{2}-[0-9]{2}|today)\\s*-\\s*([0-9]{4}-[0-9]{2}-[0-9]{2}|today)$")
 
     private val splitBill = Regex("^split\\s+(.+?)\\s+(?:by|between|among)\\s+([0-9]{1,6})(?:\\s+(?:ways|people))?$")
+    private val percentOff = Regex("^([0-9.]+)\\s*%\\s*off\\s+(.+)$")
 
     private val wordReplacements = listOf(
         "multiplied by" to "*", "divided by" to "/", "to the power of" to "^", "squared" to "^2",
@@ -101,6 +102,12 @@ class Calculator(
             val people = match.groupValues[2].toBigDecimal()
             if (people.signum() == 0) throw CalcException("Division by zero")
             return result(total.divide(people, context), text)
+        }
+        percentOff.matchEntire(text)?.let { match ->
+            val percent = match.groupValues[1].toBigDecimal()
+            val base = Expression(match.groupValues[2], context).evaluate()
+            val discount = base.multiply(percent, context).divide(BigDecimal(100), context)
+            return result(base.subtract(discount, context), text)
         }
         return null
     }

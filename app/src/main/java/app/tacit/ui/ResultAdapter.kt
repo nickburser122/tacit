@@ -1,5 +1,10 @@
 package app.tacit.ui
 
+import app.tacit.core.MatchSpans
+import android.text.style.StyleSpan
+import android.text.style.ForegroundColorSpan
+import android.text.Spanned
+import android.text.SpannableString
 import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Typeface
@@ -49,6 +54,7 @@ class ResultAdapter(
             selectedIndex = value
             notifyDataSetChanged()
         }
+    var query: String = ""
     var installedMessengers: Set<ContactAction> = emptySet()
 
     private val icons = IconSet(context, palette.foreground)
@@ -225,13 +231,26 @@ class ResultAdapter(
         fun bind(item: SearchItem, isSelected: Boolean) {
             boundItem = item
             val sub = subtitleFor(item)
-            title.text = item.label
+            title.text = emphasized(item)
             subtitle.text = sub
             root.background = if (isSelected) selectedBackground else null
             bindIcon(item)
             showSubtitle(sub, bindActions(item))
             Ui.gone(enterMark, !isSelected || density.inlineSubtitle || actions.visibility == View.VISIBLE)
             root.contentDescription = if (sub.isEmpty()) item.label else item.label + ", " + sub
+        }
+
+        private fun emphasized(item: SearchItem): CharSequence {
+            if (query.isEmpty() || item.kind == ItemKind.CALCULATOR || item.kind == ItemKind.WEB || item.kind == ItemKind.CLIPBOARD) return item.label
+            val ranges = MatchSpans.of(item.label, query)
+            if (ranges.isEmpty()) return item.label
+            val out = SpannableString(item.label)
+            out.setSpan(ForegroundColorSpan(palette.dim), 0, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            for (range in ranges) {
+                out.setSpan(ForegroundColorSpan(palette.foreground), range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                out.setSpan(StyleSpan(Typeface.BOLD), range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            return out
         }
 
         private fun showSubtitle(sub: String, slots: Int) {

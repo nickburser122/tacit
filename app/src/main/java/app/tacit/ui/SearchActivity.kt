@@ -725,6 +725,7 @@ class SearchActivity : Activity(), RowCallbacks {
         val previous = shownDrawer
         shownDrawer = data
         if (!force && previous != null && sameRows(previous, data)) return
+        adapter.query = ""
         adapter.submit(data.items)
         strip?.setLetters(data.letters)
     }
@@ -824,6 +825,7 @@ class SearchActivity : Activity(), RowCallbacks {
         val limit = Graph.prefs.resultCount.coerceIn(3, 30)
         val output = composer.compose(ComposeInput(raw, limit, defaultEngine(), Graph.quicklinkSource::queryRows, ActionRows::rows, ::clipboardItems))
         currentScope = output.parsed.scope
+        adapter.query = output.parsed.text
         val sensitiveView = output.parsed.scope == Scope.CLIPBOARD
         val aliased = aliasedFileRows(output.parsed)
         aliasedKeys = if (aliased.isEmpty()) emptySet() else aliased.mapTo(HashSet()) { it.key }

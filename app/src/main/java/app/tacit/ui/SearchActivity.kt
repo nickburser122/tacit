@@ -967,6 +967,10 @@ class SearchActivity : Activity(), RowCallbacks {
             .show()
     }
 
+    fun continueCalculation(value: String) {
+        fill(Graph.grammar.calculator + value + " ")
+    }
+
     private fun fill(text: String) {
         input.setText(text)
         input.setSelection(input.text.length)

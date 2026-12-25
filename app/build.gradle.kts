@@ -10,8 +10,8 @@ android {
         applicationId = "app.tacit"
         minSdk = 29
         targetSdk = 36
-        versionCode = 10104
-        versionName = "1.1.4"
+        versionCode = 10300
+        versionName = "1.3.0"
         testInstrumentationRunner = "app.tacit.TacitTestRunner"
     }
 

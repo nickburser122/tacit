@@ -1,0 +1,1 @@
+Sharper black and white design, new icon, search scope picker (Ctrl+K), everyday calculations, file size and date filters, and a safer clipboard history.

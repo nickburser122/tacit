@@ -6,6 +6,13 @@ A keyboard-first, offline, black-and-white Android launcher. You type, press Ent
 
 > **Status: 1.1.3 release candidate** (stable release notes in `docs/release-notes/v1.1.3.md`; the owner signs and publishes it). CI builds it, runs the unit tests, and runs the device tests on Android 14, 15 and 16 emulators; a non-blocking CI job also runs the benchmark module on an API 35 emulator and prints a trend. Nothing here has been measured on a real phone, and there are no benchmark numbers from real devices. See `docs/HANDOFF.md`.
 
+## Screenshots
+
+<table>
+<tr><td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="240" alt="Tacit results, dark"></td><td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="240" alt="Tacit home, dark"></td><td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="240" alt="Tacit calculator, dark"></td></tr>
+<tr><td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="240" alt="Tacit results, light"></td><td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="240" alt="Tacit home, light"></td><td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="240" alt="Tacit calculator, light"></td></tr>
+</table>
+
 ## New in 1.3.0
 
 - `split 84 + 15% by 3`, `20% off 30`, `change 80 to 60`, `median 12 9 1 6`

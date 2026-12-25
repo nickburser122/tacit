@@ -445,20 +445,24 @@ class SearchActivity : Activity(), RowCallbacks {
         } else null
         val bar = Ui.row(this).apply {
             val pad = Ui.dp(context, 12)
-            setPaddingRelative(pad, pad / 2, pad / 2, pad)
+            setPaddingRelative(pad, pad * 2 / 3, pad / 2, pad)
             addView(field, Ui.weight())
             if (appsButton != null) addView(appsButton, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
             addView(settingsButton, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
         }
 
+        val rule = View(this).apply { setBackgroundColor(palette.line) }
+        val ruleParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 1))
         val listParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         if (current.barBottom) {
             root.addView(clockBlock, Ui.matchWrap())
             root.addView(listView, listParams)
             root.addView(emptyHint, Ui.matchWrap())
+            root.addView(rule, ruleParams)
             root.addView(bar, Ui.matchWrap())
         } else {
             root.addView(bar, Ui.matchWrap())
+            root.addView(rule, ruleParams)
             root.addView(clockBlock, Ui.matchWrap())
             root.addView(emptyHint, Ui.matchWrap())
             root.addView(listView, listParams)

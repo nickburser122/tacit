@@ -410,7 +410,7 @@ class SearchActivity : Activity(), RowCallbacks {
         }
 
         val field = Ui.row(this).apply {
-            background = Ui.outline(context, palette, 14)
+            background = Ui.outline(context, palette, 8)
             setPaddingRelative(Ui.dp(context, 2), 0, Ui.dp(context, 4), 0)
             addView(searchIcon, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
             addView(scopeTag, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {

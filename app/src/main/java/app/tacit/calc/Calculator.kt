@@ -40,6 +40,7 @@ class Calculator(
 
     private val splitBill = Regex("^split\\s+(.+?)\\s+(?:by|between|among)\\s+([0-9]{1,6})(?:\\s+(?:ways|people))?$")
     private val percentOff = Regex("^([0-9.]+)\\s*%\\s*off\\s+(.+)$")
+    private val percentChange = Regex("^(?:percent(?:age)?\\s+)?change\\s+(?:from\\s+)?(-?[0-9.]+)\\s+to\\s+(-?[0-9.]+)$")
 
     private val wordReplacements = listOf(
         "multiplied by" to "*", "divided by" to "/", "to the power of" to "^", "squared" to "^2",
@@ -108,6 +109,14 @@ class Calculator(
             val base = Expression(match.groupValues[2], context).evaluate()
             val discount = base.multiply(percent, context).divide(BigDecimal(100), context)
             return result(base.subtract(discount, context), text)
+        }
+        percentChange.matchEntire(text)?.let { match ->
+            val before = match.groupValues[1].toBigDecimal()
+            val after = match.groupValues[2].toBigDecimal()
+            if (before.signum() == 0) throw CalcException("Division by zero")
+            val value = after.subtract(before).multiply(BigDecimal(100)).divide(before.abs(), context)
+            val shown = format(value)
+            return CalcResult("$shown%", shown, text)
         }
         return null
     }

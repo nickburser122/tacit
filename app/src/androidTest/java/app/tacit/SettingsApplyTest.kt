@@ -1,5 +1,7 @@
 package app.tacit
 
+import android.app.WallpaperManager
+import android.Manifest
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -70,6 +72,22 @@ class SettingsApplyTest {
     private fun back(scenario: ActivityScenario<*>) {
         scenario.moveToState(Lifecycle.State.RESUMED)
         Idle.await()
+    }
+
+    private fun wallpaper(color: Int?) {
+        val automation = instrumentation.uiAutomation
+        automation.adoptShellPermissionIdentity(Manifest.permission.SET_WALLPAPER)
+        try {
+            val manager = WallpaperManager.getInstance(context)
+            if (color == null) {
+                manager.clear()
+            } else {
+                manager.setBitmap(Bitmap.createBitmap(720, 1280, Bitmap.Config.ARGB_8888).apply { eraseColor(color) })
+            }
+        } finally {
+            automation.dropShellPermissionIdentity()
+        }
+        Thread.sleep(2000)
     }
 
     private fun backdrop(): Int {
@@ -187,23 +205,28 @@ class SettingsApplyTest {
     @Test
     fun wallpaperShowsThroughOnlyWhenEnabled() {
         prefs.theme = "dark"
-        ActivityScenario.launch(SearchActivity::class.java).use { scenario ->
-            assertTrue("plain background is not black", waitForBackdrop(Color.BLACK))
-            away(scenario)
-            prefs.showWallpaper = true
-            back(scenario)
-            val end = System.currentTimeMillis() + 8000
-            var lit = false
-            while (System.currentTimeMillis() < end && !lit) {
-                val pixel = backdrop()
-                lit = Color.red(pixel) + Color.green(pixel) + Color.blue(pixel) > 24
-                if (!lit) Thread.sleep(250)
+        wallpaper(Color.WHITE)
+        try {
+            ActivityScenario.launch(SearchActivity::class.java).use { scenario ->
+                assertTrue("plain background is not black", waitForBackdrop(Color.BLACK))
+                away(scenario)
+                prefs.showWallpaper = true
+                back(scenario)
+                val end = System.currentTimeMillis() + 8000
+                var lit = false
+                while (System.currentTimeMillis() < end && !lit) {
+                    val pixel = backdrop()
+                    lit = Color.red(pixel) + Color.green(pixel) + Color.blue(pixel) > 24
+                    if (!lit) Thread.sleep(250)
+                }
+                assertTrue("wallpaper does not show through", lit)
+                away(scenario)
+                prefs.showWallpaper = false
+                back(scenario)
+                assertTrue("background did not return to black", waitForBackdrop(Color.BLACK))
             }
-            assertTrue("wallpaper does not show through", lit)
-            away(scenario)
-            prefs.showWallpaper = false
-            back(scenario)
-            assertTrue("background did not return to black", waitForBackdrop(Color.BLACK))
+        } finally {
+            wallpaper(null)
         }
     }
 

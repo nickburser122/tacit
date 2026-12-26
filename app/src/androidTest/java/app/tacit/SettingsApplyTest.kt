@@ -295,6 +295,13 @@ class SettingsApplyTest {
         }
     }
 
+    private fun choose(row: Int, option: Int) {
+        clickText(context.getString(row))
+        val label = context.getString(option)
+        if (!device.wait(Until.hasObject(By.text(label)), 3000)) clickText(context.getString(row))
+        clickText(label)
+    }
+
     private fun clickText(text: String) {
         val found = device.wait(Until.findObject(By.text(text)), 5000)
         assertNotNull("'$text' not on screen", found)
@@ -304,12 +311,10 @@ class SettingsApplyTest {
     @Test
     fun themeChoiceRecoloursSettingsAtOnce() {
         ActivityScenario.launch(SettingsActivity::class.java).use {
-            clickText(context.getString(R.string.theme))
-            clickText(context.getString(R.string.theme_dark))
+            choose(R.string.theme, R.string.theme_dark)
             assertTrue("settings did not turn black", waitForBackdrop(Color.BLACK))
             assertEquals("dark", prefs.theme)
-            clickText(context.getString(R.string.theme))
-            clickText(context.getString(R.string.theme_light))
+            choose(R.string.theme, R.string.theme_light)
             assertTrue("settings did not turn white", waitForBackdrop(Color.WHITE))
             assertEquals("light", prefs.theme)
         }
@@ -336,8 +341,7 @@ class SettingsApplyTest {
             assertNotNull("settings button missing", button)
             button.click()
             clickText(context.getString(R.string.show_clock))
-            clickText(context.getString(R.string.theme))
-            clickText(context.getString(R.string.theme_light))
+            choose(R.string.theme, R.string.theme_light)
             assertTrue("settings did not turn white", waitForBackdrop(Color.WHITE))
             assertTrue("did not get back to search", backToSearch())
             Idle.await()
